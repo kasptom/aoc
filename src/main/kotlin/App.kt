@@ -1,9 +1,9 @@
 import aoc.IAocTaskKt
 import utils.InputReader
-import year2025.Day12
+import year2026.Day01
 
 fun main() {
-    val task: IAocTaskKt = Day12()
+    val task: IAocTaskKt = Day01()
     val lines: List<String> = InputReader(task.getFileName())
         .readLines()
 

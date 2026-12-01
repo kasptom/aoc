@@ -1,6 +1,8 @@
 plugins {
     id 'java'
     id "org.jetbrains.kotlin.jvm" version "1.8.0"
+    id "org.jetbrains.kotlin.kapt" version '1.8.0'
+    id "org.jetbrains.kotlin.plugin.lombok" version '1.8.0'
 }
 
 group 'com.github.kasptom'
@@ -39,8 +41,12 @@ dependencies {
     implementation 'org.jgrapht:jgrapht-core:1.5.2'
     implementation 'org.jgrapht:jgrapht-ext:1.5.2'
     implementation 'org.jgrapht:jgrapht-io:1.5.2'
+    testImplementation 'org.jetbrains.kotlin:kotlin-test'
 }
 
 test {
     useJUnitPlatform()
+}
+kapt {
+    keepJavacAnnotationProcessors = true
 }
