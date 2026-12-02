@@ -1,0 +1,20 @@
+package year2026
+
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+
+class Day02Test {
+    val sut = Day02()
+
+    @ParameterizedTest
+    @CsvSource(value = [
+        "roygbv;11",
+        "vbgyor;30",
+        "vvvvvv;35"
+    ], delimiter = ';')
+    fun testPart1(input: String, expected: Int) {
+        val result = sut.solveProgram(input, Day02.PATTERN)
+        assertEquals(expected, result)
+    }
+}
