@@ -59,8 +59,9 @@ class Day02 : IAocTaskKt {
             }
             val cost = longPattern.indexOf(nextLetter, longPattern.indexOf(prev) + 1) - longPattern.indexOf(prev)
             distance += cost
-            distance += letterToCount[nextLetter]!! * 6
+            distance += (letterToCount[nextLetter]!! - 1) * 6
             used.add(nextLetter)
+            prev = nextLetter
         }
         // rrbbyy
         return distance
