@@ -17,4 +17,16 @@ class Day02Test {
         val result = sut.solveProgram(input, Day02.PATTERN)
         assertEquals(expected, result)
     }
+
+    @ParameterizedTest
+    @CsvSource(value = [
+        "rybryb;32",
+//        "vrvbvg;33",
+//        "groovyyoyo;55",
+//        "roygbvroygbvroygbv;103"
+    ], delimiter = ';')
+    fun testPart2(input: String, expected: Int) {
+        val result = sut.solveProgram2(input, Day02.PATTERN)
+        assertEquals(expected, result)
+    }
 }
