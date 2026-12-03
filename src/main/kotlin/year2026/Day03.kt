@@ -37,7 +37,7 @@ class Day03 : IAocTaskKt {
         var count = 0
         for (size in 2..maxSize) {
             for (i in 0..maxSize - size) {
-                for (r in 0 until size) {
+                for (r in 0 until size - 1) {
                     for (j in 0..maxSize - size) {
                         if (grid[i][j + r] == '#' && grid[i + r][j + size - 1] == '#' && grid[i + size - 1 - r][j] == '#' && grid[i + size - 1][j + size - 1 - r] == '#') {
                             count++
