@@ -28,7 +28,8 @@ class Day04 : IAocTaskKt {
     }
 
     override fun solvePartTwo(lines: List<String>) {
-        println("Part 2: ${lines.size}")
+        val megaBarCode = lines.reduce { a, b -> a + b }
+        println(minInstructions(megaBarCode))
     }
 
 }
