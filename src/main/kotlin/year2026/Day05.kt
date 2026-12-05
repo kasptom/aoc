@@ -6,15 +6,14 @@ class Day05 : IAocTaskKt {
     override fun getFileName(): String = "aoc2026/day05.txt"
 
     override fun solvePartOne(lines: List<String>) {
-        println(sumOfNumbers(lines.first(), 3))
+        println(sumOfNumbers(lines.first()))
     }
 
-    fun sumOfNumbers(line: String, depth: Int): Int {
+    fun sumOfNumbers(line: String): Int {
         val buttons = line.split(" ")
             .map(Button::parse)
-        println(buttons)
         val options = mutableSetOf<Int>()
-        generateOptions(0, buttons, options, depth)
+        generateOptions(0, buttons, options, 3)
         return options.sum()
     }
 
@@ -38,7 +37,31 @@ class Day05 : IAocTaskKt {
     }
 
     override fun solvePartTwo(lines: List<String>) {
-        println(sumOfNumbers(lines.first(), 4))
+        println(sumOfNumbers2(lines.first()))
+    }
+
+    fun sumOfNumbers2(line: String): Long {
+        val buttons = line.split(" ")
+            .map(Button::parse)
+        val reachable = mutableSetOf<Int>()
+        val queue = ArrayDeque<Int>()
+        
+        queue.add(0)
+        reachable.add(0)
+        
+        while (queue.isNotEmpty()) {
+            val current = queue.removeFirst()
+            
+            for (button in buttons) {
+                val nextValue =  button.process(current)
+                if (nextValue != -1 && nextValue < 10000 && nextValue >= 0 && nextValue !in reachable) {
+                    reachable.add(nextValue)
+                    queue.add(nextValue)
+                }
+            }
+        }
+        
+        return reachable.sumOf { it.toLong() }
     }
 
     data class Button(val label: String, val type: ButtonType, val x: Int? = null, val y: Int? = null) {
