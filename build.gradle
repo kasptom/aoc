@@ -1,14 +1,23 @@
 plugins {
     id 'java'
-    id "org.jetbrains.kotlin.jvm" version "1.8.0"
-    id "org.jetbrains.kotlin.kapt" version '1.8.0'
-    id "org.jetbrains.kotlin.plugin.lombok" version '1.8.0'
+    id 'application'
+    id "org.jetbrains.kotlin.jvm" version "1.9.25"
+    id "org.jetbrains.kotlin.kapt" version '1.9.25'
+    id "org.jetbrains.kotlin.plugin.lombok" version '1.9.25'
 }
 
 group 'com.github.kasptom'
 version '1.0-SNAPSHOT'
 
-sourceCompatibility = 17
+application {
+    mainClass = 'AppKt'
+}
+
+sourceCompatibility = 21
+
+kotlin {
+    jvmToolchain(21)
+}
 
 repositories {
     mavenCentral()
@@ -20,17 +29,17 @@ dependencies {
     implementation group: 'org.thymeleaf', name: 'thymeleaf', version: '3.0.11.RELEASE'
     implementation group: 'org.thymeleaf', name: 'thymeleaf-spring4', version: '3.0.13.RELEASE'
     implementation 'org.slf4j:slf4j-nop:1.7.32'
-    implementation 'org.mapstruct:mapstruct:1.4.2.Final'
+    implementation 'org.mapstruct:mapstruct:1.5.5.Final'
     implementation group: 'net.sf.jung', name: 'jung-graph-impl', version: '2.1.1'
     implementation group: 'net.sf.jung', name: 'jung-algorithms', version: '2.1.1'
     implementation 'tools.aqua:z3-turnkey:latest.release'
 
-    annotationProcessor 'org.projectlombok:lombok:1.18.22'
-    annotationProcessor 'org.mapstruct:mapstruct-processor:1.4.2.Final' // must be under lombok ap
+    annotationProcessor 'org.projectlombok:lombok:1.18.30'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final' // must be under lombok ap
 
-    compileOnly 'org.projectlombok:lombok:1.18.22'
-    testCompileOnly 'org.projectlombok:lombok:1.18.22'
-    testAnnotationProcessor 'org.projectlombok:lombok:1.18.22'
+    compileOnly 'org.projectlombok:lombok:1.18.30'
+    testCompileOnly 'org.projectlombok:lombok:1.18.30'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.30'
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.8.2'
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.2'
