@@ -3,7 +3,7 @@ package year2026
 import aoc.IAocTaskKt
 
 class Day06 : IAocTaskKt {
-    override fun getFileName(): String = "aoc2026/day06_test.txt"
+    override fun getFileName(): String = "aoc2026/day06.txt"
 
     override fun solvePartOne(lines: List<String>) {
         val nodeToNeighs = mutableMapOf<Int, MutableSet<Int>>()
@@ -11,39 +11,46 @@ class Day06 : IAocTaskKt {
             val (nodeStr, neighsStr) = line.split("-")
             val node = nodeStr.toInt()
             val neighs = neighsStr.split(",").map { it.toInt() }
-            nodeToNeighs.putIfAbsent(node, neighs.toMutableSet())
+            nodeToNeighs.getOrPut(node) { mutableSetOf() }.addAll(neighs)
             for (neigh in neighs) {
-                nodeToNeighs.putIfAbsent(neigh, mutableSetOf(node))
-                nodeToNeighs[neigh]!!.add(node)
+                nodeToNeighs.getOrPut(neigh) { mutableSetOf() }.add(node)
             }
         }
         println(nodeToNeighs.size)
-        val start = nodeToNeighs.keys.first()
-        val startPos = NodePoint(0, 0, start)
-        val posToNode = mutableMapOf<Point, Int>()
+        val corner = nodeToNeighs.entries.first { it.value.size == 2 }.key
 
-        val queue = sortedSetOf(startPos)
-        val visited = mutableMapOf<Int, NodePoint>()
-        while (queue.isNotEmpty()) {
-            val nodePoint = queue.removeFirst()
-            var idx = 0
-            for (neigh in nodeToNeighs[nodePoint.node]!!) {
-                if (neigh == start) continue
-                if (neigh in visited) continue
-
-                val nextNodePoint = NodePoint(nodePoint.x + DX[idx], nodePoint.y + DY[idx], neigh)
-                idx++
-                visited[neigh] = nextNodePoint
-                posToNode[nodePoint.point()] = neigh
-                queue.add(nextNodePoint)
+        val dist = mutableMapOf(corner to 0)
+        val bfs = ArrayDeque(listOf(corner))
+        while (bfs.isNotEmpty()) {
+            val n = bfs.removeFirst()
+            for (m in nodeToNeighs[n]!!) {
+                if (m !in dist) { dist[m] = dist[n]!! + 1; bfs.addLast(m) }
             }
         }
-        val minPoint = posToNode.keys.minOf { it }
-        val maxPoint = posToNode.keys.maxOf { it }
-        println(minPoint)
-        println(maxPoint)
-        val midPoint = Point((minPoint.x + maxPoint.x) / 2, (minPoint.y + maxPoint.y) / 2)
-        println(posToNode[midPoint])
+
+        val pos = mutableMapOf<Int, Point>()
+        pos[corner] = Point(0, 0)
+        val (a0, a1) = nodeToNeighs[corner]!!.toList()
+        pos[a0] = Point(1, 0)
+        pos[a1] = Point(0, 1)
+
+        for (n in dist.keys.sortedBy { dist[it] }) {
+            if (n in pos) continue
+            val parents = nodeToNeighs[n]!!.filter { dist[it] == dist[n]!! - 1 }
+            pos[n] = if (parents.size == 2) {
+                val a = pos[parents[0]]!!
+                val b = pos[parents[1]]!!
+                Point(maxOf(a.x, b.x), maxOf(a.y, b.y))
+            } else {
+                val a = pos[parents[0]]!!
+                if (a.y == 0) Point(a.x + 1, 0) else Point(0, a.y + 1)
+            }
+        }
+
+        val posToNode = pos.entries.associate { (node, p) -> p to node }
+        val maxX = pos.values.maxOf { it.x }
+        val maxY = pos.values.maxOf { it.y }
+        println(posToNode[Point(maxX / 2, maxY / 2)])
     }
 
     data class NodePoint(val x: Int, val y: Int, val node: Int) : Comparable<NodePoint> {
