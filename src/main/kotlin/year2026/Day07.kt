@@ -3,11 +3,21 @@ package year2026
 import aoc.IAocTaskKt
 
 class Day07 : IAocTaskKt {
-    override fun getFileName(): String = "aoc2026/day07_test.txt"
+    override fun getFileName(): String = "aoc2026/day07.txt"
 
     override fun solvePartOne(lines: List<String>) {
         val clues = lines.map { Clue.parse(it) }
         clues.onEach { println(it) }
+        val idToClue: MutableMap<String, Clue> = clues.associateBy { it.id }.toMutableMap()
+        val pos = getShovelPos(idToClue)
+        println(pos)
+    }
+
+    private fun getShovelPos(idToClue: MutableMap<String, Clue>): Point {
+        val currentId = "SHOVEL"
+        val current = idToClue[currentId]!!
+        val pos = current.execute(idToClue)
+        return pos
     }
 
     override fun solvePartTwo(lines: List<String>) {
@@ -15,7 +25,10 @@ class Day07 : IAocTaskKt {
     }
 
     sealed interface Clue {
-        val isComplete: Boolean
+        fun execute(idToClue: MutableMap<String, Clue>): Point
+
+        val id: String
+        val isFound: Boolean
 
         companion object {
             fun parse(line: String): Clue {
@@ -28,7 +41,10 @@ class Day07 : IAocTaskKt {
             }
         }
     }
-    data class At(val id: String, val pos: Point, override val isComplete: Boolean = false) : Clue {
+
+    data class At(override val id: String, val pos: Point, override val isFound: Boolean = true) : Clue {
+        override fun execute(idToClue: MutableMap<String, Clue>): Point = pos
+
         companion object {
             fun parse(line: String): Clue {
                 val (id, coordsStr) = line.split(" is at ")
@@ -38,7 +54,17 @@ class Day07 : IAocTaskKt {
         }
     }
 
-    data class Offset(val id: String, val fromId: String, val offset: Point, override val isComplete: Boolean = false) : Clue {
+    data class Offset(
+        override val id: String,
+        val fromId: String,
+        val offset: Point,
+        override val isFound: Boolean = false,
+    ) : Clue {
+        override fun execute(idToClue: MutableMap<String, Clue>): Point {
+            val from = idToClue[fromId]!!
+            return from.execute(idToClue) + offset
+        }
+
         companion object {
             fun parse(line: String): Clue {
                 val (id, pointOtherIdStr) = line.split(" is ")
@@ -48,7 +74,19 @@ class Day07 : IAocTaskKt {
             }
         }
     }
-    data class Between(val id: String, val fromId: String, val toId: String, override val isComplete: Boolean = false) : Clue {
+
+    data class Between(
+        override val id: String,
+        val fromId: String,
+        val toId: String,
+        override val isFound: Boolean = false,
+    ) : Clue {
+        override fun execute(idToClue: MutableMap<String, Clue>): Point {
+            val from = idToClue[fromId]!!
+            val to = idToClue[toId]!!
+            return from.execute(idToClue) + (to.execute(idToClue) - from.execute(idToClue)) / 2
+        }
+
         companion object {
             fun parse(line: String): Clue {
                 val (id, fromToIdStr) = line.split(" is between ")
@@ -58,5 +96,10 @@ class Day07 : IAocTaskKt {
         }
     }
 
-    data class Point(val x: Int, val y: Int)
+    data class Point(val x: Int, val y: Int) {
+        override fun toString(): String = "$x,$y"
+        operator fun plus(other: Point): Point = Point(x + other.x, y + other.y)
+        operator fun minus(other: Point): Point = Point(x - other.x, y - other.y)
+        operator fun div(other: Int): Point = Point(x / other, y / other)
+    }
 }
