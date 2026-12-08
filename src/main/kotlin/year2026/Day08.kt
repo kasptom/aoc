@@ -1,6 +1,7 @@
 package year2026
 
 import aoc.IAocTaskKt
+import kotlin.math.sqrt
 
 class Day08 : IAocTaskKt {
     override fun getFileName(): String = "aoc2026/day08.txt"
@@ -20,11 +21,31 @@ class Day08 : IAocTaskKt {
     }
 
     override fun solvePartTwo(lines: List<String>) {
-        val offset = 100000000000000
+        val offset = 100000000000000L
         val seed = lines.first().split(": ").last()
-        val start = offset + lines[1].split(": ").last().toInt()
+        val start = offset + lines[1].split(": ").last().toLong()
         val length = lines.last().split(": ").last().toInt()
-        var password = seed
-        // TODO ...
+
+        fun charAt(pos: Long): Char {
+            var p = pos
+            val l = seed.length.toLong()
+            while (p >= l) {
+                val q = p - l
+                // n: n(n-1)/2 <= q < n(n+1)/2
+                var n = ((sqrt(8.0 * q + 1) + 1) / 2).toLong()
+                while (n * (n - 1) / 2 > q) {
+                    n--
+                }
+                while (n * (n + 1) / 2 <= q) {
+                    n++
+                }
+                val j = q - n * (n - 1) / 2
+                p = 2 * n - 2 - j
+            }
+            return seed[p.toInt()]
+        }
+
+        val password = (0 until length).map { charAt(start - 1 + it) }.joinToString("")
+        println(password)
     }
 }
