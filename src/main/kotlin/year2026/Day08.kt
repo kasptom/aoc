@@ -20,7 +20,11 @@ class Day08 : IAocTaskKt {
     }
 
     override fun solvePartTwo(lines: List<String>) {
-        println("Not yet implemented")
+        val offset = 100000000000000
+        val seed = lines.first().split(": ").last()
+        val start = offset + lines[1].split(": ").last().toInt()
+        val length = lines.last().split(": ").last().toInt()
+        var password = seed
+        // TODO ...
     }
-
 }
