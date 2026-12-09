@@ -3,15 +3,15 @@ package year2026
 import aoc.IAocTaskKt
 
 class Day09 : IAocTaskKt {
-    override fun getFileName(): String = "aoc2026/day09_test2.txt"
+    override fun getFileName(): String = "aoc2026/day09.txt"
 
-    enum class Pipe(val char: Char, val north: Boolean, val south: Boolean, val east: Boolean, val west: Boolean) {
-        VERTICAL('|', true, true, false, false),
-        HORIZONTAL('-', false, false, true, true),
-        L('L', true, false, true, false),
-        J('J', true, false, false, true),
-        SEVEN('7', false, true, false, true),
-        F('F', false, true, true, false);
+    enum class Pipe(val char: Char, val north: Boolean, val south: Boolean, val east: Boolean, val west: Boolean, val cost: Int) {
+        VERTICAL('|', true, true, false, false, 2),
+        HORIZONTAL('-', false, false, true, true, 3),
+        L('L', true, false, true, false, 11),
+        J('J', true, false, false, true, 13),
+        SEVEN('7', false, true, false, true, 7),
+        F('F', false, true, true, false, 5);
 
         companion object {
             fun fromChar(c: Char): Pipe? = values().find { it.char == c }
@@ -29,6 +29,19 @@ class Day09 : IAocTaskKt {
     }
 
     override fun solvePartOne(lines: List<String>) {
+        val grid = deduceGrid(lines)
+        var totalCost = 0L
+        for (r in grid.indices) {
+            for (c in grid[r].indices) {
+                val pipe = Pipe.fromChar(grid[r][c]) ?: continue
+                val positionFactor = 1L + r + 1000L * c
+                totalCost += pipe.cost.toLong() * positionFactor
+            }
+        }
+        println(totalCost)
+    }
+
+    private fun deduceGrid(lines: List<String>): Array<CharArray> {
         val rows = lines.size
         val cols = lines[0].length
         val grid = Array(rows) { r -> lines[r].toCharArray() }
@@ -95,10 +108,7 @@ class Day09 : IAocTaskKt {
                 }
             }
         }
-
-        for (r in 0 until rows) {
-            println(grid[r].joinToString(""))
-        }
+        return grid
     }
 
     override fun solvePartTwo(lines: List<String>) {
