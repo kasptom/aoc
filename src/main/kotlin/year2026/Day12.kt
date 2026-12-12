@@ -1,27 +1,53 @@
 package year2026
 
 import aoc.IAocTaskKt
-import utils.except
 import year2026.Day12.Companion.NONE
 import java.util.PriorityQueue
+import kotlin.collections.ArrayDeque
+import kotlin.collections.List
+import kotlin.collections.Map
+import kotlin.collections.associate
+import kotlin.collections.contains
+import kotlin.collections.drop
+import kotlin.collections.dropWhile
+import kotlin.collections.first
+import kotlin.collections.indexOfFirst
+import kotlin.collections.isNotEmpty
+import kotlin.collections.joinToString
+import kotlin.collections.map
+import kotlin.collections.minus
+import kotlin.collections.mutableListOf
+import kotlin.collections.mutableMapOf
+import kotlin.collections.plusAssign
+import kotlin.collections.set
 import kotlin.collections.toLongArray
+import kotlin.collections.toTypedArray
 
 typealias DoorTable = Array<LongArray>
 
 class Day12 : IAocTaskKt {
-    override fun getFileName(): String = "aoc2026/day12_test.txt"
+    override fun getFileName(): String = "aoc2026/day12.txt"
 
     override fun solvePartOne(lines: List<String>) {
         val rooms = splitIntoGroups(lines).map { Room.create(it) }
-        val tables = rooms.associate { it.id.single() to doorTableOfMundane(it.mundane) }
-        val tRoom = rooms.first()
-        val dist = dijkstra(State(Door.W.position(5), Door.W), tRoom.recursive, tables)
-        println(dist[State(Door.E.position(5), Door.E)])
+        val expansions = 8
+        var tables = rooms.associate { it.id.single() to doorTableOfMundane(it.mundane) }   // lvl 0
+        repeat(expansions + 1) {
+            val previous = tables
+            tables = rooms.associate { it.id.single() to doorTableOfBlock(it.recursive, previous) }
+        }
+        println(tables['T']!![Door.W.ordinal][Door.E.ordinal])
     }
+
+    private fun doorTableOfBlock(names: Grid, childTables: Map<Char, DoorTable>): DoorTable =
+        Door.entries.map { from ->
+            val dist = dijkstra(State(from.position(names.size), from), names, childTables)
+            Door.entries.map { to -> dist[State(to.position(names.size), to)] ?: NONE }.toLongArray()
+        }.toTypedArray()
 
     private fun dijkstra(start: State, names: Grid, childTables: Map<Char, DoorTable>): Map<State, Long> {
         val dist = mutableMapOf(start to 0L)
-        val queue = PriorityQueue<Pair<Long, State>>(compareBy { it.first })   // import java.util.PriorityQueue
+        val queue = PriorityQueue<Pair<Long, State>>(compareBy { it.first })
         queue.add(0L to start)
         while (queue.isNotEmpty()) {
             val (d, state) = queue.poll()
@@ -40,7 +66,7 @@ class Day12 : IAocTaskKt {
     }
 
     override fun solvePartTwo(lines: List<String>) {
-        println("...")
+        println("*")
     }
 
     private fun bfs(walls: Grid, start: Point): Map<Point, Long> {
