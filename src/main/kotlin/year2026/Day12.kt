@@ -9,7 +9,9 @@ class Day12 : IAocTaskKt {
         val rooms = splitIntoGroups(lines).map { Room.create(it) }
         rooms.forEach { println(it) }
 
-        Door.entries.forEach { println("$it ${it.position(5)} ${it.opposite()}") }
+        val t = rooms.first().mundane
+        val w = Door.W.position(t.size)
+        println("${t[w]} ${t[w + Door.E]} ${t[w + Door.E + Door.E]} ${(w + Door.W).isInBounds(t.size)}")
     }
 
     override fun solvePartTwo(lines: List<String>) {
@@ -52,13 +54,14 @@ class Day12 : IAocTaskKt {
         }
     }
 
-    data class Grid(val rows: List<String>, val cols: List<String>) {
+    data class Grid(val rows: List<String>) {
+        val size = rows.size
+
+        operator fun get(p: Point): Char = rows[p.y][p.x]
+
         companion object {
             fun create(rows: List<String>): Grid {
-                val cols = rows.first().indices.map { idx ->
-                    rows.map { row -> row[idx] }.joinToString("")
-                }
-                return Grid(rows, cols)
+                return Grid(rows)
             }
         }
     }
@@ -68,6 +71,8 @@ class Day12 : IAocTaskKt {
         E(Point(1, 0)),
         S(Point(0, 1)),
         W(Point(-1, 0));
+
+        operator fun plus(door: Door): Point = Point(dir.x + door.dir.x, dir.y + door.dir.y)
 
         fun position(size: Int): Point {
             val mid = size / 2
@@ -84,5 +89,9 @@ class Day12 : IAocTaskKt {
         }
     }
 
-    data class Point(val x: Int, val y: Int)
+    data class Point(val x: Int, val y: Int) {
+        operator fun plus(door: Door): Point = Point(x + door.dir.x, y + door.dir.y)
+
+        fun isInBounds(size: Int): Boolean = x in 0 until size && y in 0 until size
+    }
 }
