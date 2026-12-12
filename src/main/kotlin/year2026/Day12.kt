@@ -1,6 +1,10 @@
 package year2026
 
 import aoc.IAocTaskKt
+import year2026.Day12.Companion.NONE
+import kotlin.collections.toLongArray
+
+typealias DoorTable = Array<LongArray>
 
 class Day12 : IAocTaskKt {
     override fun getFileName(): String = "aoc2026/day12_test.txt"
@@ -12,6 +16,7 @@ class Day12 : IAocTaskKt {
         val t = rooms.first().mundane
         val dist = bfs(t, Door.W.position(t.size))
         Door.entries.forEach { println("W -> $it: ${dist[it.position(t.size)]}") }
+        rooms.forEach { println("${it.id}:\n${doorTableOfMundane(it.mundane).pretty()}\n") }
     }
 
     override fun solvePartTwo(lines: List<String>) {
@@ -26,7 +31,7 @@ class Day12 : IAocTaskKt {
             val current = queue.removeFirst()
             for (door in Door.entries) {
                 val next = current + door
-                if (!next.isInBounds(walls.size) || walls[next] == '#' || next in dist) {
+                if (!next.isInBounds(walls.size) || walls[next] != '.' || next in dist) {
                     continue
                 }
                 dist[next] = dist[current]!! + 1
@@ -35,6 +40,12 @@ class Day12 : IAocTaskKt {
         }
         return dist
     }
+
+    private fun doorTableOfMundane(walls: Grid): DoorTable =
+        Door.entries.map { from ->
+            val dist = bfs(walls, from.position(walls.size))
+            Door.entries.map { to -> dist[to.position(walls.size)] ?: NONE }.toLongArray()
+        }.toTypedArray()
 
     private fun splitIntoGroups(lines: List<String>): List<List<String>> {
         val groups = mutableListOf<List<String>>()
@@ -112,4 +123,11 @@ class Day12 : IAocTaskKt {
 
         fun isInBounds(size: Int): Boolean = x in 0 until size && y in 0 until size
     }
+
+    companion object {
+        const val NONE = Long.MAX_VALUE
+    }
 }
+
+private fun DoorTable.pretty(): String =
+    joinToString("\n") { row -> row.joinToString(" ") { cell -> if (cell == NONE) "-" else cell.toString() } }
