@@ -1,6 +1,7 @@
 package year2026
 
 import aoc.IAocTaskKt
+import utils.except
 import year2026.Day12.Companion.NONE
 import kotlin.collections.toLongArray
 
@@ -11,12 +12,11 @@ class Day12 : IAocTaskKt {
 
     override fun solvePartOne(lines: List<String>) {
         val rooms = splitIntoGroups(lines).map { Room.create(it) }
-        rooms.forEach { println(it) }
 
-        val t = rooms.first().mundane
-        val dist = bfs(t, Door.W.position(t.size))
-        Door.entries.forEach { println("W -> $it: ${dist[it.position(t.size)]}") }
-        rooms.forEach { println("${it.id}:\n${doorTableOfMundane(it.mundane).pretty()}\n") }
+        val tables = rooms.associate { it.id.single() to doorTableOfMundane(it.mundane) }
+        val t = rooms.first()
+        println(neighbours(State(Point(0, 2), Door.W), t.recursive, tables))
+        println(neighbours(State(Point(0, 2), Door.E), t.recursive, tables))
     }
 
     override fun solvePartTwo(lines: List<String>) {
@@ -46,6 +46,26 @@ class Day12 : IAocTaskKt {
             val dist = bfs(walls, from.position(walls.size))
             Door.entries.map { to -> dist[to.position(walls.size)] ?: NONE }.toLongArray()
         }.toTypedArray()
+
+    private fun neighbours(state: State, names: Grid, childTables: Map<Char, DoorTable>): List<Pair<State, Long>> {
+        val result = mutableListOf<Pair<State, Long>>()
+        val table = childTables[names[state.pos]]!!
+
+        // inside the frame
+        for (other in Door.entries - state.door) {
+            val cost = table[state.door.ordinal][other.ordinal]
+            if (cost != NONE) {
+                result += Pair(State(state.pos, other), cost)
+            }
+        }
+
+        // neighboring frame
+        val neighPos = state.pos + state.door
+        if (neighPos.isInBounds(names.size)) {
+            result += Pair(State(neighPos, state.door.opposite()), 1L)
+        }
+        return result
+    }
 
     private fun splitIntoGroups(lines: List<String>): List<List<String>> {
         val groups = mutableListOf<List<String>>()
@@ -123,6 +143,8 @@ class Day12 : IAocTaskKt {
 
         fun isInBounds(size: Int): Boolean = x in 0 until size && y in 0 until size
     }
+
+    data class State(val pos: Point, val door: Door)
 
     companion object {
         const val NONE = Long.MAX_VALUE
