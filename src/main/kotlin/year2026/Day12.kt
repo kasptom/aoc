@@ -10,12 +10,30 @@ class Day12 : IAocTaskKt {
         rooms.forEach { println(it) }
 
         val t = rooms.first().mundane
-        val w = Door.W.position(t.size)
-        println("${t[w]} ${t[w + Door.E]} ${t[w + Door.E + Door.E]} ${(w + Door.W).isInBounds(t.size)}")
+        val dist = bfs(t, Door.W.position(t.size))
+        Door.entries.forEach { println("W -> $it: ${dist[it.position(t.size)]}") }
     }
 
     override fun solvePartTwo(lines: List<String>) {
         println("...")
+    }
+
+    private fun bfs(walls: Grid, start: Point): Map<Point, Long> {
+        val queue = ArrayDeque<Point>()
+        val dist = mutableMapOf(start to 0L)
+        queue.add(start)
+        while (queue.isNotEmpty()) {
+            val current = queue.removeFirst()
+            for (door in Door.entries) {
+                val next = current + door
+                if (!next.isInBounds(walls.size) || walls[next] == '#' || next in dist) {
+                    continue
+                }
+                dist[next] = dist[current]!! + 1
+                queue.add(next)
+            }
+        }
+        return dist
     }
 
     private fun splitIntoGroups(lines: List<String>): List<List<String>> {
