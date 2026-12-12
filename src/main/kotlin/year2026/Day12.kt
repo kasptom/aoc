@@ -3,11 +3,13 @@ package year2026
 import aoc.IAocTaskKt
 
 class Day12 : IAocTaskKt {
-    override fun getFileName(): String = "aoc2026/day12.txt"
+    override fun getFileName(): String = "aoc2026/day12_test.txt"
 
     override fun solvePartOne(lines: List<String>) {
         val rooms = splitIntoGroups(lines).map { Room.create(it) }
         rooms.forEach { println(it) }
+
+        Door.entries.forEach { println("$it ${it.position(5)} ${it.opposite()}") }
     }
 
     override fun solvePartTwo(lines: List<String>) {
@@ -60,4 +62,27 @@ class Day12 : IAocTaskKt {
             }
         }
     }
+
+    enum class Door(val dir: Point) {
+        N(Point(0, -1)),
+        E(Point(1, 0)),
+        S(Point(0, 1)),
+        W(Point(-1, 0));
+
+        fun position(size: Int): Point {
+            val mid = size / 2
+            return Point(mid + dir.x * mid, mid + dir.y * mid)
+        }
+
+        fun opposite(): Door {
+            return when (this) {
+                N -> S
+                E -> W
+                S -> N
+                W -> E
+            }
+        }
+    }
+
+    data class Point(val x: Int, val y: Int)
 }
