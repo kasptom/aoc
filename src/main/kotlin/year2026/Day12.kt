@@ -3,6 +3,7 @@ package year2026
 import aoc.IAocTaskKt
 import utils.except
 import year2026.Day12.Companion.NONE
+import java.util.PriorityQueue
 import kotlin.collections.toLongArray
 
 typealias DoorTable = Array<LongArray>
@@ -12,11 +13,30 @@ class Day12 : IAocTaskKt {
 
     override fun solvePartOne(lines: List<String>) {
         val rooms = splitIntoGroups(lines).map { Room.create(it) }
-
         val tables = rooms.associate { it.id.single() to doorTableOfMundane(it.mundane) }
-        val t = rooms.first()
-        println(neighbours(State(Point(0, 2), Door.W), t.recursive, tables))
-        println(neighbours(State(Point(0, 2), Door.E), t.recursive, tables))
+        val tRoom = rooms.first()
+        val dist = dijkstra(State(Door.W.position(5), Door.W), tRoom.recursive, tables)
+        println(dist[State(Door.E.position(5), Door.E)])
+    }
+
+    private fun dijkstra(start: State, names: Grid, childTables: Map<Char, DoorTable>): Map<State, Long> {
+        val dist = mutableMapOf(start to 0L)
+        val queue = PriorityQueue<Pair<Long, State>>(compareBy { it.first })   // import java.util.PriorityQueue
+        queue.add(0L to start)
+        while (queue.isNotEmpty()) {
+            val (d, state) = queue.poll()
+            if (d > dist[state]!!) {
+                continue
+            }
+            for (neighbour in neighbours(state, names, childTables)) {
+                val newDist = d + neighbour.second
+                if (neighbour.first !in dist || newDist < dist[neighbour.first]!!) {
+                    dist[neighbour.first] = newDist
+                    queue.add(newDist to neighbour.first)
+                }
+            }
+        }
+        return dist
     }
 
     override fun solvePartTwo(lines: List<String>) {
