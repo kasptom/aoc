@@ -1,6 +1,6 @@
 import aoc.IAocTaskKt
 import utils.InputReader
-import year2025.Day12
+import year2026.Day12
 
 fun main() {
     val task: IAocTaskKt = Day12()
